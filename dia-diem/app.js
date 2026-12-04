@@ -725,7 +725,7 @@ sheetBody.addEventListener("click", async e => {
     toast(`Đã thêm ${items.length} món`); return;
   }
   if (act === "del") {
-    if (!confirm(`Xóa “${p.name}” khỏi sổ?`)) return;
+    if (!(await askConfirm(`Xóa “${p.name}” khỏi sổ?`, "Xóa"))) return;
     db.places = db.places.filter(x => x.id !== p.id); save(); closeSheet(); toast("Đã xóa"); return;
   }
   if (act === "reparse") {
@@ -765,6 +765,14 @@ function openModal(html, label, onClose) {
 }
 function closeModal() { modal.classList.remove("open"); document.body.style.overflow = ""; if (modalClose) modalClose(); modalClose = null; }
 const dlgHead = t => `<div class="panel-h"><h2>${t}</h2><button class="ic" data-close aria-label="Đóng">${I.x}</button></div>`;
+/* hộp xác nhận ngay trong trang (hộp thoại của trình duyệt bị chặn trong một số nơi nhúng) */
+function askConfirm(msg, okLabel = "Đồng ý") {
+  return new Promise(res => {
+    let done = false;
+    openModal(`${dlgHead("Xác nhận")}<p style="margin:0">${esc(msg)}</p><div class="btns"><button class="pill danger" data-s="yes">${I.check}${esc(okLabel)}</button><button class="pill" data-close>Hủy</button></div>`, "Xác nhận", () => { if (!done) res(false); });
+    $("[data-s=yes]", modalBody).addEventListener("click", () => { done = true; closeModal(); res(true); });
+  });
+}
 
 function openImport(tab = "takeout", preset = {}) {
   openModal(`${dlgHead("Thêm địa điểm")}
@@ -843,7 +851,7 @@ function openSettings() {
     <div class="btns"><button class="pill" data-s="osm" ${withCoords ? "" : "disabled"}>${I.map}Tự tìm vùng qua OpenStreetMap (${withCoords} mục có tọa độ)</button></div>
     <div class="progress" id="osmProg" hidden><i></i></div><p class="hint" id="osmHint"></p>
     <hr style="border:0;border-top:1px solid var(--line);margin:0;width:100%">
-    <div class="btns"><button class="pill primary" data-s="backup">Tải bản sao lưu (.json)</button>
+    <div class="btns"><button class="pill primary" data-s="backup">Tải bản sao lưu (.json)</button><button class="pill" data-s="copy">Sao chép bản sao lưu</button>
       <label class="pill" style="cursor:pointer">Khôi phục từ tệp<input type="file" accept=".json" hidden id="restoreFile"></label>
       <button class="pill danger" data-s="wipe">${I.trash}Xóa toàn bộ</button></div>
     <p class="hint">Dữ liệu nằm trong trình duyệt của máy này. Đổi máy: tải bản sao lưu rồi khôi phục trên máy mới (hoặc thả tệp .json vào ô Nhập).</p>`, "Cài đặt");
@@ -857,11 +865,11 @@ function openSettings() {
       db.th = v; save(); prev();
     }
     if (e.target.id === "restoreFile" && e.target.files[0]) {
-      e.target.files[0].text().then(t => {
+      e.target.files[0].text().then(async t => {
         const j = JSON.parse(t);
         if (j.app !== "sodiadiem" || !Array.isArray(j.places)) throw new Error("không phải bản sao lưu Sổ Địa Điểm");
-        if (!confirm(`Thay toàn bộ sổ hiện tại (${db.places.length} mục) bằng bản sao lưu (${j.places.length} mục)?`)) return;
-        db = { places: j.places.map(migrate), th: j.th || db.th }; save(); closeModal(); toast("Đã khôi phục");
+        if (!(await askConfirm(`Thay toàn bộ sổ hiện tại (${db.places.length} mục) bằng bản sao lưu (${j.places.length} mục)?`, "Thay thế"))) return;
+        db = { places: j.places.map(migrate), th: j.th || db.th }; save(); render(); toast("Đã khôi phục");
       }).catch(err => toast("Lỗi: " + err.message));
     }
   });
@@ -872,7 +880,11 @@ function openSettings() {
     if (k === "recat") { let n = 0; for (const p of db.places) if (!CAT[p.cat]) { p.cat = guessCat(p); if (p.cat) n++; } save(); toast(`Đã phân loại ${n} mục`); }
     if (k === "reparse") { let n = 0; for (const p of db.places) if (!p.region && p.address) { Object.assign(p, parseAddress(p.address)); if (p.region) n++; } save(); toast(`Đã xếp vùng cho ${n} mục`); }
     if (k === "backup") download();
-    if (k === "wipe") { if (confirm(`Xóa toàn bộ ${db.places.length} địa điểm? Không hoàn tác được — nên tải sao lưu trước.`)) { db.places = []; save(); closeModal(); toast("Đã xóa toàn bộ"); } }
+    if (k === "wipe") { if (await askConfirm(`Xóa toàn bộ ${db.places.length} địa điểm? Không hoàn tác được — nên sao lưu trước.`, "Xóa toàn bộ")) { db.places = []; save(); render(); toast("Đã xóa toàn bộ"); } }
+    if (k === "copy") {
+      try { await navigator.clipboard.writeText(backupText()); toast("Đã sao chép bản sao lưu — dán vào một tệp .json để giữ"); }
+      catch (err) { toast("Trình duyệt chặn sao chép — dùng nút Tải bản sao lưu"); }
+    }
     if (k === "osm") {
       const todo = db.places.filter(p => !p.region && p.lat != null);
       const bar = $("#osmProg", modalBody), hint = $("#osmHint", modalBody);
@@ -887,8 +899,9 @@ function openSettings() {
     }
   });
 }
+const backupText = () => JSON.stringify({ app: "sodiadiem", version: 2, savedAt: new Date().toISOString(), th: db.th, places: db.places }, null, 1);
 function download() {
-  const blob = new Blob([JSON.stringify({ app: "sodiadiem", version: 2, savedAt: new Date().toISOString(), th: db.th, places: db.places }, null, 1)], { type: "application/json" });
+  const blob = new Blob([backupText()], { type: "application/json" });
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
   a.download = `so-dia-diem-${new Date().toISOString().slice(0, 10)}.json`; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
@@ -996,7 +1009,7 @@ document.addEventListener("click", e => {
   else if (act === "selall") { filt(db.places.filter(p => inScope(p, st.path))).forEach(p => st.sel.add(p.id)); render(); }
   else if (act === "bulkloc") openBulkLoc();
   else if (act === "bulkcat") openBulkCat();
-  else if (act === "bulkdel") { if (confirm(`Xóa ${st.sel.size} địa điểm đã chọn?`)) { db.places = db.places.filter(p => !st.sel.has(p.id)); st.sel = new Set(); save(); render(); toast("Đã xóa"); } }
+  else if (act === "bulkdel") askConfirm(`Xóa ${st.sel.size} địa điểm đã chọn?`, "Xóa").then(ok => { if (ok) { db.places = db.places.filter(p => !st.sel.has(p.id)); st.sel = new Set(); save(); render(); toast("Đã xóa"); } });
   else if (act === "nomenu") go([], { p: 0, c: "" });
   else if (act === "nocat") go([], { c: "_none", p: null });
   else if (act === "clearq") clearSearch();
