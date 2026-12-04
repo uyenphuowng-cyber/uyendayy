@@ -854,7 +854,11 @@ function openSettings() {
     <div class="btns"><button class="pill primary" data-s="backup">Tải bản sao lưu (.json)</button><button class="pill" data-s="copy">Sao chép bản sao lưu</button>
       <label class="pill" style="cursor:pointer">Khôi phục từ tệp<input type="file" accept=".json" hidden id="restoreFile"></label>
       <button class="pill danger" data-s="wipe">${I.trash}Xóa toàn bộ</button></div>
-    <p class="hint">Dữ liệu nằm trong trình duyệt của máy này. Đổi máy: tải bản sao lưu rồi khôi phục trên máy mới (hoặc thả tệp .json vào ô Nhập).</p>`, "Cài đặt");
+    <p class="hint">Dữ liệu nằm trong trình duyệt của máy này. Đổi máy: tải bản sao lưu rồi khôi phục trên máy mới (hoặc thả tệp .json vào ô Nhập).</p>
+    <hr style="border:0;border-top:1px solid var(--line);margin:0;width:100%">
+    <div class="fld"><b style="color:var(--ink);font-size:15px">📱 Cài lên iPhone</b>
+      ${isStandalone() ? `<p class="hint">Đang chạy như ứng dụng trên màn hình chính ✓</p>` : `<ol class="steps"><li>Mở trang này bằng <b>Safari</b>.</li><li>Bấm nút <b>Chia sẻ</b> (ô vuông có mũi tên lên) ở thanh dưới.</li><li>Kéo xuống, chọn <b>Thêm vào MH chính</b> → <b>Thêm</b>.</li><li>Mở biểu tượng <b>Địa Điểm</b> trên màn hình chính — chạy toàn màn hình, dùng được khi không có mạng.</li></ol>
+      <p class="hint">Ứng dụng trên màn hình chính có bộ nhớ riêng, tách khỏi Safari: nếu đã nhập dữ liệu trong Safari, hãy tải bản sao lưu rồi khôi phục trong ứng dụng.</p>`}</div>`, "Cài đặt");
   let stop = false;
   modalClose = () => { stop = true; render(); };
   const prev = () => { const T = tiers(); $("#thPrev", modalBody).textContent = TIER_ORDER.slice(0, 4).map(t => T[t].sym + " " + T[t].name).join(" · "); };
@@ -1032,6 +1036,21 @@ document.addEventListener("keydown", e => {
 });
 window.addEventListener("hashchange", () => { readHash(); if (sheet.classList.contains("open")) { sheet.classList.remove("open"); document.body.style.overflow = ""; sheetId = null; } render(); window.scrollTo(0, 0); });
 
-load(); readHash(); render();
+/* ---------- ứng dụng trên điện thoại (PWA) ---------- */
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const isStandalone = () => navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
+const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* bỏ qua */ } };
+function setupApp() {
+  if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); // xin không tự xóa dữ liệu
+  const box = $("#install");
+  if (box && isIOS && !isStandalone() && location.protocol === "https:" && !lsGet("sodiadiem.noInstall")) {
+    setTimeout(() => { box.hidden = false; }, 1500);
+    $("#installX").addEventListener("click", () => { box.hidden = true; lsSet("sodiadiem.noInstall", "1"); });
+  }
+}
+
+load(); readHash(); render(); setupApp();
 window.__sodiadiem = { parseAddress, parseMenu, guessCat, menuStats, db: () => db }; // để kiểm thử
 })();

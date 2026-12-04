@@ -4,9 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Sổ địa điểm: tổng hợp các mục đã lưu trên Google Maps, chia theo vùng, quận, khu và mức giá.">
-<meta name="theme-color" content="#16191c">
+<meta name="theme-color" content="#0d0f11" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#eef0f3" media="(prefers-color-scheme: light)">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Địa Điểm">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
 <title>Sổ Địa Điểm</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap">
@@ -218,6 +225,23 @@ input.big{font:500 20px var(--f-display)!important;padding:10px 12px!important}
 @keyframes sp{to{transform:rotate(360deg)}}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);opacity:0;transition:.2s;z-index:80;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-size:14px;pointer-events:none;max-width:calc(100% - 32px);text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%)}
+/* iPhone: tai thỏ / Dynamic Island, thanh Home, chạm, không tự phóng to khi gõ */
+html{-webkit-tap-highlight-color:transparent}
+button,a,.tab,.chip,summary{touch-action:manipulation}
+body{overscroll-behavior-y:none}
+.top{padding-top:max(10px,env(safe-area-inset-top))}
+.dlg{max-height:calc(100% - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+@media (max-width:720px){
+  input,select,textarea,.fld input,.fld textarea,.fld select,.search input{font-size:16px!important}
+  .panel{max-height:calc(100% - env(safe-area-inset-top) - 12px)}
+  .row{padding-block:10px}
+  .ic{width:42px;height:42px}
+}
+@media (display-mode: standalone){body{-webkit-user-select:none;user-select:none}input,textarea,.row small,.menu-l{-webkit-user-select:text;user-select:text}}
+.install{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:14px 14px 14px 16px;box-shadow:0 12px 32px rgba(0,0,0,.35);display:flex;gap:12px;align-items:center;max-width:520px;margin:0 auto}
+.install img{width:48px;height:48px;border-radius:12px;flex:none}
+.install p{margin:0;font-size:14px;flex:1;min-width:0}
+.install svg.i{width:17px;height:17px;vertical-align:-3px;color:var(--sig)}
 .demo-note{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--accent-soft);border-radius:14px;padding:10px 14px;font-size:14px}
 .demo-note span{flex:1;min-width:200px}
 </style>
@@ -235,6 +259,7 @@ input.big{font:500 20px var(--f-display)!important;padding:10px 12px!important}
 <div class="layer" id="modal"><div class="scrim" data-close></div><div class="dlg" id="modalBody" role="dialog" aria-modal="true"></div></div>
 <div class="selbar" id="selbar" hidden></div>
 <div class="toast" id="toast" role="status"></div>
+<div class="install" id="install" hidden><img src="icon-180.png" alt=""><p><b>Cài lên iPhone:</b> bấm nút Chia sẻ <svg class="i" viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4M5 11v9h14v-9"/></svg> của Safari → <b>Thêm vào MH chính</b>.</p><button class="ic" id="installX" aria-label="Để sau"><svg class="i" viewBox="0 0 24 24" style="color:var(--muted)"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <datalist id="dlRegion"></datalist><datalist id="dlDistrict"></datalist><datalist id="dlArea"></datalist><datalist id="dlList"></datalist>
 <script src="app.js"></script>
 </body>
