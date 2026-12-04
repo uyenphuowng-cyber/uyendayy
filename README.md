@@ -100,15 +100,3 @@ icon-192.png, icon-512.png
 ```
 
 Thư viện ngoài được tải từ CDN khi cần: KaTeX (công thức), three.js (mô hình 3D), pdf.js (đọc PDF), mammoth (đọc DOCX), JSZip (giải nén ZIP Moodle), Google Fonts.
-
-## 9. Sổ Địa Điểm (`dia-diem/`) — tổng hợp mục đã lưu trên Google Maps
-
-Trang riêng, mở tại `…/dia-diem/` (ví dụ `https://<tên-github>.github.io/uyendayy/dia-diem/`). Không cần tài khoản hay API key.
-
-- **Bấm vào / bấm ra như lật sổ:** Mục lục các **Vùng** (tỉnh/TP) → **Quận** → **Khu** (phường). Nút ‹, thanh đường dẫn phía trên, phím **Esc** hoặc nút Back của điện thoại đều quay ra một cấp.
-- **Chia theo loại:** 🍽️ Đồ ăn (Quán Việt, Hàn Quốc, Nhật Bản, Trung Hoa, Thái, Âu – Mỹ, Hải sản, Chay, Ăn vặt), 🥤 Đồ uống (Cà phê, Trà – trà sữa, Kem – chè – bánh ngọt, Bar), 🎡 Vui chơi (Khu vui chơi, Tham quan, Thiên nhiên, Giải trí, Mua sắm), 📍 Khác. Loại được tự đoán từ tên quán; sửa trong bảng chi tiết hoặc *Chọn nhiều → Gán loại*. Nút **Theo giá / Theo loại** đổi cách xếp danh sách.
-- **Giá lấy từ thực đơn:** mỗi địa điểm có phần *Thực đơn / bảng giá* (món + giá, hoặc vé vào cổng). Mức giá ₫ / ₫₫ / ₫₫₫ / ₫₫₫₫ = giá trung bình các món, so với mốc trong *Cài đặt* (mặc định 50k · 150k · 300k). Quán **chưa có thực đơn** nằm ở mục riêng. Có thể *Dán cả thực đơn* (mỗi dòng "Phở bò 60k"); ghi chú cũ dạng "phở 60k, trà đá 5k" được tự tách thành món.
-- **Nhập từ Google Maps:** [takeout.google.com](https://takeout.google.com) → chỉ tích *Đã lưu* và *Maps (địa điểm của bạn)* → tải tệp `.zip` → bấm **Thêm / Nhập** và thả tệp vào. Trang tự tách vùng / quận / khu từ địa chỉ và đoán giá từ ghi chú ("phở 60k", "150.000đ", "1tr2", "$$"…). Nhập lại lần sau sẽ cập nhật, không tạo bản trùng.
-- Danh sách `.csv` của Google thường không có địa chỉ → các mục đó nằm ở ô **Chưa phân vùng**. Mở ô đó → **Chọn nhiều** → **Gán vùng** / **Gán giá** để xếp cả loạt, hoặc mở từng mục → **Tìm vị trí tự động** (hỏi OpenStreetMap).
-- **Thêm thủ công:** dán link Google Maps + địa chỉ, hoặc bấm **Thêm vào đây** khi đang ở trong một quận/khu.
-- Dữ liệu chỉ lưu trong trình duyệt (localStorage). *Cài đặt → Tải bản sao lưu* để giữ / chuyển sang máy khác.
