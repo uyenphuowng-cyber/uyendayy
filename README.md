@@ -1,102 +1,54 @@
-# Sổ Học Điện Tử — bản web độc lập
+# Sổ Địa Điểm
 
-Sổ học kiểu NotebookLM cho sinh viên Kỹ thuật Điện tử – Máy tính. Bản này **không cần Claude.ai**: chỉ là một trang web tĩnh (HTML + JavaScript), đưa lên hosting miễn phí nào cũng chạy.
+Gom các địa điểm đã lưu trên Google Maps vào một cuốn sổ trên điện thoại, xếp theo **Vùng › Quận › Khu**, chia theo **loại** (Việt / Hàn / Nhật, cà phê, kem, vui chơi…) và **mức giá tính từ thực đơn**. Mỗi quán có **ảnh món, không gian, thực đơn** và có thể xem **ảnh & đánh giá Google Maps**. Chỉ cần **đăng nhập Gmail** là đồng bộ giữa iPhone, máy tính, iPad…
 
-| Phần | Bản web độc lập dùng gì |
+Trang web tĩnh (`index.html` + `app.js`), không cần máy chủ: chạy được trên GitHub Pages.
+
+## Tệp
+
+| Tệp | Vai trò |
 |---|---|
-| Lưu môn học, bài học, tài liệu | IndexedDB trong trình duyệt của bạn (có sao lưu/khôi phục ra tệp `.json`) |
-| Trợ lý AI, slide, video, quiz, mô hình 3D… | **Google Gemini (AI Studio, có gói miễn phí)** hoặc Claude API, bằng API key của bạn (chỉ lưu trên máy bạn) |
-| Đăng nhập Google (nhiều tài khoản), Google Calendar, Gmail | Google Identity Services + Google Calendar API + Gmail API (cần **OAuth Client ID**) |
-| Video YouTube | Phát ngay trong trang (trình phát nhúng youtube-nocookie) |
-| Mở nhanh / dùng khi mạng yếu | Service worker + có thể "Cài đặt như ứng dụng" (PWA) |
+| `index.html` | Giao diện, theme pastel (Lemon Sorbet, Bunny Tail, Seafair Green, Changeling, Dried Lilac) |
+| `app.js` | Toàn bộ logic: nhập Takeout, tách địa chỉ, thực đơn & mức giá, ảnh, đồng bộ Google |
+| `config.js` | Client ID Google và khóa Places (tùy chọn) |
+| `sw.js`, `manifest.webmanifest`, `icon-*.png` | Cài lên màn hình chính iPhone, dùng được khi không có mạng |
+| `dia-diem/index.html` | Chuyển link cũ `…/dia-diem/` về trang chính |
 
-## 1. Chạy thử trên máy
+## Bật đăng nhập Gmail & đồng bộ (làm một lần)
 
-Trang phải được mở qua `http://` (không mở trực tiếp file `index.html`), vì service worker và đăng nhập Google không chạy với `file://`.
+1. Vào <https://console.cloud.google.com> → tạo dự án → **APIs & Services → Library** → bật **Google Drive API**.
+2. **OAuth consent screen**: chọn *External*, điền tên ứng dụng, thêm Gmail của bạn vào **Test users**. Phạm vi quyền chỉ cần `drive.appdata` (thư mục ẩn riêng của ứng dụng, không đọc được tệp khác trong Drive).
+3. **Credentials → Create credentials → OAuth client ID → Web application**:
+   - *Authorized JavaScript origins*: `https://<tên-github>.github.io`
+   - *Authorized redirect URIs*: địa chỉ đầy đủ của trang, ví dụ `https://<tên-github>.github.io/uyendayy/`
+4. Chép Client ID (đuôi `.apps.googleusercontent.com`) vào `config.js`:
+   ```js
+   window.SDD_CONFIG = { googleClientId: "123-abc.apps.googleusercontent.com", placesApiKey: "" };
+   ```
+   Hoặc dán vào **Cài đặt → Nâng cao** trên từng máy.
 
-```bash
-cd so-hoc-web
-python3 -m http.server 8080
-# mở http://localhost:8080
-```
+Cách đồng bộ: sổ được lưu thành `sodiadiem.json`, mỗi ảnh là `pic-<id>.jpg` trong thư mục ẩn của ứng dụng trên Google Drive. Ứng dụng tự đồng bộ vài giây sau mỗi thay đổi, khi mở ứng dụng, khi có mạng lại, hoặc khi bạn kéo trang xuống. Nếu sửa trên hai máy cùng lúc, bản sửa sau cùng của từng quán được giữ lại, và quán đã xóa sẽ bị xóa trên mọi máy.
 
-## 2. Đưa lên mạng (chọn một cách)
+Phiên đăng nhập Google hết hạn sau khoảng 1 giờ. Khi mở lại, ứng dụng tự gia hạn: màn hình chớp qua trang Google trong giây lát rồi quay về.
 
-**Netlify Drop (dễ nhất, không cần tài khoản Git):**
-1. Vào https://app.netlify.com/drop
-2. Kéo cả thư mục `so-hoc-web` vào trang → nhận địa chỉ dạng `https://ten-ngau-nhien.netlify.app`.
-3. Có thể đổi tên miền con trong *Site configuration → Change site name*.
+## Ảnh & đánh giá Google Maps (tùy chọn)
 
-**GitHub Pages:**
-1. Tạo repository mới (ví dụ `so-hoc`), tải toàn bộ nội dung thư mục `so-hoc-web` lên nhánh `main` (tệp `index.html` nằm ở gốc).
-2. *Settings → Pages → Build and deployment → Source: Deploy from a branch*, chọn `main` / `(root)` → Save.
-3. Vài phút sau trang có ở `https://<tên-github>.github.io/so-hoc/`.
+Nếu không có khóa, mỗi quán có nút **“Xem ảnh món, không gian & đánh giá”** để mở quán đó trong Google Maps.
 
-**Cloudflare Pages / Vercel:** tạo dự án mới, chọn "upload" hoặc nối repository, *Build command* để trống, *Output directory* là thư mục chứa `index.html`.
+Muốn xem ngay trong sổ: bật **Places API (New)** trong cùng dự án → tạo **API key** → giới hạn *HTTP referrers* về `https://<tên-github>.github.io/*` và chỉ cho phép Places API → điền vào `placesApiKey`. Google tính phí theo lượt gọi, nhưng có hạn mức miễn phí mỗi tháng. Ứng dụng chỉ lưu mã quán (place ID); ảnh và đánh giá được tải trực tiếp mỗi lần xem, đúng điều khoản của Google.
 
-## 3. Bật trợ lý AI (Google AI Studio hoặc Claude)
+## Cài lên iPhone
 
-**Google Gemini — có gói miễn phí (mặc định):**
-1. Vào https://aistudio.google.com/apikey → đăng nhập Google → **Create API key**.
-2. Mở trang → biểu tượng bánh răng **Cài đặt AI & tài khoản** → chọn **Google Gemini (AI Studio)** → dán key → **Thử kết nối** → **Lưu**.
-3. Mô hình mặc định: `gemini-3.8-flash` (chính) và `gemini-3.5-flash-lite` (nhanh). Bấm **Lấy danh sách mô hình từ tài khoản** để chọn mô hình khác mà key của bạn dùng được (ví dụ bản Pro).
-4. Gói miễn phí giới hạn số lượt mỗi phút/ngày; tạo slide/video dài có thể bị báo "quá tải" → đợi một lúc. Theo điều khoản của Google, nội dung gửi qua gói miễn phí có thể được dùng để cải thiện sản phẩm — không gửi tài liệu mật.
+Mở trang bằng **Safari** → **Chia sẻ** → **Thêm vào MH chính**. Mở ứng dụng rồi đăng nhập Google một lần là có lại toàn bộ sổ.
 
-**Claude (Anthropic):** tạo key tại https://console.anthropic.com/settings/keys (tài khoản API trả theo lượng dùng, khác gói Claude Pro) → trong Cài đặt chọn **Claude** → dán key.
+Thao tác một tay:
+- Thanh dưới: Quay ra · Tìm · **＋** · Chọn · Cài đặt.
+- Vuốt từ mép trái để quay ra (ngoài Safari).
+- Giữ lâu một quán để chọn nhiều quán.
+- Vuốt tấm chi tiết xuống để đóng.
+- Ở màn xem ảnh: vuốt trái/phải để chuyển ảnh, vuốt xuống để đóng.
+- Kéo danh sách xuống từ đầu trang để đồng bộ.
 
-Lưu ý bảo mật: key được lưu trong `localStorage` của trình duyệt và gửi thẳng tới máy chủ của nhà cung cấp. Chỉ nhập key trên máy của bạn. Không bao giờ ghi key vào `config.js` hay đưa lên GitHub. Với AI Studio có thể giới hạn key chỉ dùng cho "Generative Language API" trong Google Cloud Console.
+## Nhập dữ liệu từ Google Maps
 
-## 4. Bật đăng nhập Google (nhiều tài khoản) + Google Calendar + Gmail
-
-1. Vào https://console.cloud.google.com → tạo Project mới.
-2. *APIs & Services → Library* → bật **Google Calendar API** và **Gmail API**.
-3. *APIs & Services → OAuth consent screen* (Google Auth Platform) → User type **External** → điền tên ứng dụng, email.
-   - *Data access / Scopes* → thêm: `openid`, `.../auth/userinfo.email`, `.../auth/userinfo.profile`, `.../auth/calendar.events`, `.../auth/gmail.readonly`, `.../auth/gmail.compose`.
-   - *Audience / Test users* → thêm **mọi tài khoản Google sẽ đăng nhập** (Gmail cá nhân, email sinh viên…). Ở chế độ thử nghiệm tối đa 100 người; tài khoản chưa có trong danh sách sẽ bị Google chặn.
-4. *Credentials → Create credentials → OAuth client ID* → loại **Web application** → **Authorized JavaScript origins** thêm địa chỉ trang, ví dụ `https://ten-cua-ban.netlify.app` và `http://localhost:8080`.
-5. Sao chép **Client ID** (dạng `xxxx.apps.googleusercontent.com`) và:
-   - dán vào trang: *Cài đặt → Tài khoản Google → Google Client ID*, hoặc
-   - ghi vào `config.js` (`googleClientId: "..."`) để ai mở trang cũng dùng được.
-6. Bấm ảnh đại diện / **Đăng nhập** ở thanh bên → tích **Liên kết Google Calendar**, **Liên kết Gmail** → *Tiếp tục với Google* → chọn tài khoản → **tích đủ các ô cho phép** trong cửa sổ Google. Lần đầu Google báo "ứng dụng chưa được xác minh" vì đang thử nghiệm → *Nâng cao → Tiếp tục*.
-
-Dùng nhiều tài khoản: menu tài khoản → *Thêm tài khoản Google khác*, rồi *Chuyển sang …* để đổi; *Quản lý tài khoản & quyền* để liên kết / gỡ Calendar, Gmail hoặc xóa tài khoản khỏi máy (thu hồi quyền).
-
-Gmail trong Sổ Học: nút **Gmail** ở thanh trên / thanh bên → tìm thư (lọc nhanh: chưa đọc, có tệp, VGU · Moodle, hạn nộp), đọc thư, **Thêm làm nguồn bài học**, **AI tóm tắt** (việc cần làm + hạn), **Trả lời / Soạn thư** (AI viết nháp, chỉ gửi khi bạn bấm Gửi). Widget *Hộp thư Gmail* hiện thư chưa đọc trên trang chủ.
-
-Mã truy cập Google chỉ lưu trong trình duyệt này (hết hạn sau khoảng 1 giờ; khi cần Sổ Học sẽ nhờ bạn bấm kết nối lại). Client ID không phải mật khẩu nên để trong `config.js` là bình thường. Nếu tài khoản trường (Google Workspace của VGU) chặn ứng dụng bên ngoài, hãy dùng Gmail cá nhân hoặc nhờ quản trị cho phép.
-
-## 5. Cập nhật phiên bản mới lên Netlify
-
-Nếu đã đưa trang lên bằng Netlify Drop: vào https://app.netlify.com → chọn trang → tab **Deploys** → kéo thư mục `so-hoc-web` mới vào ô "Drag and drop your site output folder here". Địa chỉ trang giữ nguyên, dữ liệu trong trình duyệt không mất.
-
-## 6. Dữ liệu
-
-- Mọi thứ nằm trong trình duyệt trên **từng máy**. Đổi máy/trình duyệt → dùng *Cài đặt → Tải bản sao lưu* rồi *Khôi phục từ tệp* trên máy mới.
-- Xóa dữ liệu duyệt web (cookie, dữ liệu trang) sẽ xóa sổ học → hãy sao lưu định kỳ.
-- Nhập tài liệu Moodle: trên Moodle VGU chọn *Download folder* (tệp ZIP) rồi thả vào ô **Thêm nguồn (+)**.
-
-## 7. Bản nâng cấp v12: kéo đổi kích thước, nhạc từ link, cài như ứng dụng
-
-- **Kéo để đổi kích thước** (kích thước được lưu lại):
-  - Khối trang chủ: rê chuột vào khối, kéo **cạnh phải** để đổi độ rộng (12 nấc), **cạnh dưới** để đổi chiều cao, **góc dưới phải** để đổi cả hai. Bấm đúp vào tay nắm để về mặc định. Dùng được phím ← → / ↑ ↓ khi tay nắm đang được chọn.
-  - Cột các trang (môn học, lịch học, phòng lab, báo cáo, studio…): kéo vạch giữa hai cột. Trang bài học vẫn dùng thanh kéo sẵn có.
-  - Bảng bên trái (Sổ học của tôi, Giao diện…): kéo mép phải.
-  - Hộp thoại và widget nổi: kéo góc dưới phải.
-- **Nhạc từ link:** kéo một link (YouTube, YouTube Music, SoundCloud, Spotify, tệp .mp3/.m4a/.ogg, Google Drive, Dropbox) hoặc tệp nhạc thả vào nút loa trên cùng — khi đang kéo sẽ hiện ô “Thả vào đây để phát nhạc”. Cũng có thể dán link vào ô **Link nhạc** trong bảng âm thanh, hoặc bấm Ctrl+V ở trang chủ. Trình phát mini có bài trước/tiếp, lặp 1 bài hoặc phát lần lượt, âm lượng; kéo thanh tiêu đề để di chuyển, kéo góc để phóng to.
-  - YouTube/SoundCloud phát qua trình phát nhúng của chính họ; Spotify chỉ phát bằng nút ▶ trong khung (chưa đăng nhập Spotify thì nghe 30 giây).
-- **Cài như ứng dụng:** trên Chrome/Edge (máy tính, Android) có nút **Cài ứng dụng** ở thanh trên cùng. iPhone/iPad: Safari → Chia sẻ → *Thêm vào MH chính*. Ứng dụng có lối tắt (Bài học mới, Lịch học, Nhạc), nhận link được chia sẻ từ app khác (Android), và hiện số bài tập cần làm trên biểu tượng.
-
-## 8. Cấu trúc tệp
-
-```
-index.html            khung trang
-app.js                toàn bộ giao diện và tính năng
-app-plus.js / .css    v12: kéo đổi kích thước, nhạc từ link, cài ứng dụng
-platform.js           lưu trữ IndexedDB, Claude API, Google, tải tệp
-config.js             cấu hình (Google Client ID, mô hình mặc định)
-sw.js                 service worker (mở nhanh, dùng khi mất mạng)
-manifest.webmanifest  thông tin cài đặt như ứng dụng
-icon-192.png, icon-512.png
-```
-
-Thư viện ngoài được tải từ CDN khi cần: KaTeX (công thức), three.js (mô hình 3D), pdf.js (đọc PDF), mammoth (đọc DOCX), JSZip (giải nén ZIP Moodle), Google Fonts.
+<https://takeout.google.com> → chỉ chọn **Saved / Maps (your places)** → tải tệp `.zip` → bấm **＋ → Nhập từ Google Takeout** và chọn tệp. Trang tự tách vùng / quận / khu, đoán loại quán từ tên, lấy món kèm giá từ ghi chú.
