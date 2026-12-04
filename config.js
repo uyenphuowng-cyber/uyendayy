@@ -1,14 +1,8 @@
-/* Cấu hình Sổ Học Điện Tử (bản web độc lập)
-   - googleClientId: OAuth Client ID loại "Web application" từ Google Cloud Console
-     (thêm địa chỉ trang web vào "Authorized JavaScript origins"). Để trống nếu chưa dùng Google.
-     Client ID không phải mật khẩu nên để ở đây được.
-   - provider: "gemini" (Google AI Studio) hoặc "claude" — người dùng đổi được trong Cài đặt AI.
-   - KHÔNG đặt API key ở tệp này: nhập key trong trang (Cài đặt AI), key chỉ lưu trên trình duyệt của bạn. */
-window.SOHOC_CONFIG = {
+/* Sổ Địa Điểm — cấu hình Google (không phải mật khẩu, có thể để công khai).
+   googleClientId: OAuth Client ID loại "Web application" → bật đăng nhập Gmail & đồng bộ qua Google Drive.
+   placesApiKey  : (tùy chọn) khóa Places API (New), nhớ giới hạn theo trang web → hiện ảnh & đánh giá Google ngay trong sổ.
+   Có thể để trống ở đây và dán vào Cài đặt → Nâng cao trên từng máy. Xem README.md. */
+window.SDD_CONFIG = {
   googleClientId: "",
-  provider: "gemini",
-  geminiModel: "gemini-3.8-flash",
-  geminiQuickModel: "gemini-3.5-flash-lite",
-  defaultModel: "claude-sonnet-5-5",
-  quickModel: "claude-haiku-5-5"
+  placesApiKey: "",
 };
