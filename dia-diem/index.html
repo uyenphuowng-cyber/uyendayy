@@ -244,6 +244,73 @@ body{overscroll-behavior-y:none}
 .install svg.i{width:17px;height:17px;vertical-align:-3px;color:var(--sig)}
 .demo-note{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--accent-soft);border-radius:14px;padding:10px 14px;font-size:14px}
 .demo-note span{flex:1;min-width:200px}
+
+/* ===== Điện thoại: thao tác một tay ===== */
+.bbar,.grab{display:none}
+.only-mob{display:none}
+@media (max-width:720px){
+  :root{--bb:calc(64px + env(safe-area-inset-bottom))}
+  .only-mob{display:inline}.only-desk{display:none}
+  .top{padding-bottom:8px}
+  .top #btnImport,.top #btnSettings,.top #back{display:none}
+  .search{display:none}
+  body.searching .search,body.has-q .search{display:block}
+  .crumbs{min-height:40px}
+  .crumbs button{font-size:15px;padding:8px 6px}
+  body.deep .crumbs .brand .bt{display:none}
+  .wrap{padding-top:14px;padding-bottom:calc(var(--bb) + 96px);gap:18px}
+  .head{gap:6px}
+  .head .acts{display:none}
+  .head h1{font-size:30px}
+  .head .t{min-width:0}
+  .stats{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px}
+  .stats::-webkit-scrollbar{display:none}
+  .stat{min-width:auto;flex:none;padding:8px 14px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .nbc{min-height:132px;padding:14px 12px 12px 20px;border-radius:18px;gap:6px}
+  .nbc::before{width:7px}
+  .nbc::after{left:7px}
+  .nbc:hover{transform:none}
+  .nbc:active{transform:scale(.97);background:var(--panel2)}
+  .nbc .glyph{width:34px;height:34px;font-size:14px;border-radius:10px}
+  .nbc h3{font-size:16px}
+  .nbc .cnt{top:14px;right:12px}
+  .nbc small{font-size:12px}
+  .nbc.ghost{padding-left:12px}
+  .nbc.add{min-height:132px;font-size:14px}
+  .tabs{margin:0 -16px;padding:2px 16px;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
+  .tab{padding:9px 14px;font-size:14.5px}
+  .tabs.sm .tab{padding:7px 12px}
+  .sec-h .seg.sm{margin-left:auto}
+  .tier>summary{min-height:54px}
+  .row{min-height:66px;-webkit-touch-callout:none}
+  .row:active{background:var(--hover)}
+  .row .main b{font-size:15.5px}
+  .bbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:start;position:fixed;left:0;right:0;bottom:0;z-index:35;height:var(--bb);padding:4px max(6px,env(safe-area-inset-left)) env(safe-area-inset-bottom) max(6px,env(safe-area-inset-right));background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line)}
+  .bbar button{border:0;background:none;display:grid;justify-items:center;align-content:center;gap:3px;font-size:11px;font-weight:500;color:var(--muted);border-radius:14px;height:56px}
+  .bbar button:active{background:var(--hover)}
+  .bbar button svg.i{width:24px;height:24px}
+  .bbar button:disabled{opacity:.3}
+  .bbar button[aria-pressed="true"]{color:var(--accent)}
+  .bbar .add{color:var(--ink)}
+  .bbar .plus{width:56px;height:56px;border-radius:20px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;margin-top:-22px;box-shadow:0 8px 20px rgba(0,0,0,.3)}
+  .bbar .plus svg.i{width:28px;height:28px;stroke-width:2.4}
+  .selbar{bottom:calc(var(--bb) + 10px)}
+  .toast{bottom:calc(var(--bb) + 16px)}
+  .install{bottom:calc(var(--bb) + 10px)}
+  /* bảng chi tiết & hộp thoại: tấm trượt từ dưới lên, vuốt xuống để đóng */
+  .grab{display:block;width:44px;height:5px;border-radius:99px;background:color-mix(in srgb,var(--muted) 45%,transparent);margin:0 auto;flex:none}
+  .grab-zone{padding:8px 0 4px;margin:-12px -16px 0;cursor:grab;touch-action:none}
+  .panel{padding:12px 16px 0;transition:transform .2s ease-out}
+  .dlg{left:0;right:0;top:auto;bottom:0;transform:none;width:100%;max-height:calc(100% - env(safe-area-inset-top) - 12px);border-radius:22px 22px 0 0;border-width:1px 0 0;padding:12px 16px calc(20px + env(safe-area-inset-bottom));animation:up .18s ease-out;transition:transform .2s ease-out}
+  .dlg .panel-h h2{font-size:18px}
+  .foot{position:sticky;bottom:0;z-index:2;background:var(--panel);margin:0 -16px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);display:flex;gap:8px}
+  .foot .pill{flex:1;justify-content:center;padding:12px 16px;font-size:15px}
+  .pill{min-height:44px}
+  .chip{padding:9px 14px;font-size:14.5px}
+  .dragging{transition:none!important}
+  #main{transition:transform .2s ease-out}
+}
 </style>
 </head>
 <body>
@@ -258,6 +325,13 @@ body{overscroll-behavior-y:none}
 <div class="layer" id="sheet"><div class="scrim" data-close></div><aside class="panel" id="sheetBody" role="dialog" aria-modal="true" aria-label="Chi tiết địa điểm"></aside></div>
 <div class="layer" id="modal"><div class="scrim" data-close></div><div class="dlg" id="modalBody" role="dialog" aria-modal="true"></div></div>
 <div class="selbar" id="selbar" hidden></div>
+<nav class="bbar" id="bbar" aria-label="Điều hướng">
+  <button data-bb="back" aria-label="Quay ra"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg><span>Quay ra</span></button>
+  <button data-bb="search" aria-label="Tìm kiếm"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Tìm</span></button>
+  <button data-bb="add" class="add" aria-label="Thêm địa điểm"><span class="plus"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span></button>
+  <button data-bb="select" aria-label="Chọn nhiều" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><span>Chọn</span></button>
+  <button data-bb="settings" aria-label="Cài đặt"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span>Cài đặt</span></button>
+</nav>
 <div class="toast" id="toast" role="status"></div>
 <div class="install" id="install" hidden><img src="icon-180.png" alt=""><p><b>Cài lên iPhone:</b> bấm nút Chia sẻ <svg class="i" viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4M5 11v9h14v-9"/></svg> của Safari → <b>Thêm vào MH chính</b>.</p><button class="ic" id="installX" aria-label="Để sau"><svg class="i" viewBox="0 0 24 24" style="color:var(--muted)"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <datalist id="dlRegion"></datalist><datalist id="dlDistrict"></datalist><datalist id="dlArea"></datalist><datalist id="dlList"></datalist>

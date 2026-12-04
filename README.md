@@ -119,4 +119,6 @@ Trang riêng, mở tại `…/dia-diem/` (ví dụ `https://<tên-github>.github
 2. Bấm **Chia sẻ** (ô vuông có mũi tên lên) → **Thêm vào MH chính** → **Thêm**.
 3. Biểu tượng **Địa Điểm** xuất hiện trên màn hình chính: mở toàn màn hình, dùng được khi mất mạng (service worker `dia-diem/sw.js`).
 
+**Thao tác một tay trên điện thoại:** thanh dưới đáy (Quay ra · Tìm · **+** · Chọn · Cài đặt) nằm trong tầm ngón cái; thẻ vùng/quận xếp 2 cột; bảng chi tiết và hộp thoại trượt từ dưới lên, vuốt thanh kéo xuống để đóng, nút **Xong / Xóa** cố định ở đáy; vuốt từ mép trái để quay ra một cấp (trong Safari dùng cử chỉ quay lại của iOS); giữ lâu một quán để bắt đầu chọn nhiều.
+
 Ứng dụng trên màn hình chính có bộ nhớ riêng, tách khỏi Safari. Nếu đã nhập dữ liệu trong Safari: *Cài đặt → Tải bản sao lưu* rồi *Khôi phục từ tệp* trong ứng dụng. Tệp Google Takeout (.zip) tải về iPhone nằm trong ứng dụng **Tệp**, chọn được trực tiếp từ nút **Thêm / Nhập**.

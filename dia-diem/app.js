@@ -435,11 +435,18 @@ function filt(list, skip = "") {
 }
 function crumbs() {
   const nav = $("#crumbs");
-  let h = `<button class="brand${st.path.length ? "" : " cur"}" data-go="0"><span class="logo">${I.logo}</span>Sổ Địa Điểm</button>`;
+  let h = `<button class="brand${st.path.length ? "" : " cur"}" data-go="0"><span class="logo">${I.logo}</span><span class="bt">Sổ Địa Điểm</span></button>`;
   st.path.forEach((v, i) => { h += `<span class="sep">›</span><button data-go="${i + 1}" class="${i === st.path.length - 1 ? "cur" : ""}">${esc(v || NONE[i])}</button>`; });
   nav.innerHTML = h;
   $("#back").hidden = !st.path.length && !st.q;
   nav.scrollLeft = nav.scrollWidth;
+  document.body.classList.toggle("deep", st.path.length > 0);
+  document.body.classList.toggle("has-q", !!st.q);
+  const bb = $("#bbar");
+  if (bb) {
+    $("[data-bb=back]", bb).disabled = !st.path.length && !st.q;
+    $("[data-bb=select]", bb).setAttribute("aria-pressed", !!st.sel);
+  }
 }
 function tabsHtml(scope) {
   const T = tiers();
@@ -547,7 +554,7 @@ function render() {
     if (!db.places.length) { main.innerHTML = welcomeHtml(); renderSelbar(); return; }
     const regions = new Set(db.places.map(p => p.region).filter(Boolean)).size;
     const unsorted = db.places.filter(p => !p.region).length, noMenu = db.places.filter(p => !ptier(p)).length, noCat = db.places.filter(p => !CAT[p.cat]).length;
-    h += `<section class="head"><div class="t"><span class="kicker">Mục lục</span><h1>Các vùng đã lưu</h1><p>Bấm vào một vùng để mở; bấm ‹ hoặc Esc để quay ra.</p></div>
+    h += `<section class="head"><div class="t"><span class="kicker">Mục lục</span><h1>Các vùng đã lưu</h1><p><span class="only-desk">Bấm vào một vùng để mở; bấm ‹ hoặc Esc để quay ra.</span><span class="only-mob">Chạm để mở · vuốt từ mép trái để quay ra · giữ lâu một quán để chọn nhiều.</span></p></div>
       <div class="acts"><button class="pill" data-act="select">${I.check}${st.sel ? "Thôi chọn" : "Chọn nhiều"}</button></div></section>
       <div class="stats"><div class="stat"><b>${db.places.length}</b><small>địa điểm</small></div><div class="stat"><b>${regions}</b><small>vùng</small></div>
       ${unsorted ? `<button class="stat" data-child="~"><b>${unsorted}</b><small>chưa phân vùng ›</small></button>` : ""}
@@ -604,6 +611,7 @@ function welcomeHtml() {
 /* ---------- chọn nhiều ---------- */
 function renderSelbar() {
   const bar = $("#selbar");
+  const bs = $("#bbar [data-bb=select]"); if (bs) bs.setAttribute("aria-pressed", !!st.sel);
   if (!st.sel) { bar.hidden = true; return; }
   bar.hidden = false;
   const n = st.sel.size;
@@ -648,7 +656,7 @@ function menuSumHtml(p) {
 function openPlace(id) {
   const p = byId(id); if (!p) return;
   sheetId = id;
-  sheetBody.innerHTML = `
+  sheetBody.innerHTML = `${GRAB}
     <div class="panel-h"><span class="kicker k">Chi tiết địa điểm</span><a class="pill" href="${esc(mapLink(p))}" target="_blank" rel="noopener">${I.pin}Mở Google Maps</a><button class="ic" data-close title="Đóng (Esc)" aria-label="Đóng">${I.x}</button></div>
     <label class="fld">Tên<input class="big" name="name" value="${esc(p.name)}"></label>
     <label class="fld">Loại địa điểm${catSelect(p.cat)}</label>
@@ -664,12 +672,13 @@ function openPlace(id) {
     <label class="fld">Ghi chú<textarea name="note" rows="3">${esc(p.note)}</textarea></label>
     <label class="fld">Danh sách (cách nhau bằng dấu phẩy)<input name="lists" list="dlList" value="${esc((p.lists || []).join(", "))}"></label>
     <label class="fld">Link Google Maps<input name="url" value="${esc(p.url)}" placeholder="https://maps.app.goo.gl/…"></label>
-    <div class="btns"><button class="pill primary" data-close>${I.check}Xong</button><button class="pill danger" data-act="del">${I.trash}Xóa địa điểm</button></div>
-    <p class="hint">Mọi thay đổi được lưu ngay.</p>`;
+    <p class="hint">Mọi thay đổi được lưu ngay.</p>
+    <div class="btns foot"><button class="pill primary" data-close>${I.check}Xong</button><button class="pill danger" data-act="del">${I.trash}Xóa</button></div>`;
   wireLocSuggest(sheetBody);
   sheet.classList.add("open");
   document.body.style.overflow = "hidden";
 }
+const GRAB = `<div class="grab-zone" data-grab><div class="grab"></div></div>`;
 function closeSheet() { if (sheet.contains(document.activeElement)) document.activeElement.blur(); sheet.classList.remove("open"); sheetId = null; document.body.style.overflow = ""; render(); }
 function refreshMenu(p, rows = true) {
   if (rows) $("#menuRows", sheetBody).innerHTML = menuRowsHtml(p.menu);
@@ -759,7 +768,7 @@ let modalBody = $("#modalBody");
 let modalClose = null;
 function openModal(html, label, onClose) {
   const fresh = modalBody.cloneNode(false); modalBody.replaceWith(fresh); modalBody = fresh; // bỏ các trình nghe cũ
-  modalBody.innerHTML = html; modalBody.setAttribute("aria-label", label || "");
+  modalBody.innerHTML = GRAB + html; modalBody.setAttribute("aria-label", label || "");
   modal.classList.add("open"); document.body.style.overflow = "hidden"; modalClose = onClose || null;
   const f = $("input,button:not([data-close])", modalBody); if (f && matchMedia("(pointer:fine)").matches) f.focus();
 }
@@ -1035,6 +1044,95 @@ document.addEventListener("keydown", e => {
   } else if (e.key === "/" && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); qIn.focus(); }
 });
 window.addEventListener("hashchange", () => { readHash(); if (sheet.classList.contains("open")) { sheet.classList.remove("open"); document.body.style.overflow = ""; sheetId = null; } render(); window.scrollTo(0, 0); });
+
+/* ---------- điện thoại: thanh dưới + cử chỉ ---------- */
+const presetHere = () => { const pre = {}; FIELDS.forEach((f, i) => pre[f] = st.path[i] || ""); return pre; };
+$("#bbar").addEventListener("click", e => {
+  const b = e.target.closest("[data-bb]"); if (!b || b.disabled) return;
+  const k = b.dataset.bb;
+  if (k === "back") { if (st.q) clearSearch(); else up(); }
+  else if (k === "search") {
+    if (document.body.classList.contains("searching") && !st.q) { document.body.classList.remove("searching"); qIn.blur(); return; }
+    document.body.classList.add("searching"); window.scrollTo(0, 0); qIn.focus();
+  }
+  else if (k === "add") openImport(st.path.length ? "manual" : "takeout", presetHere());
+  else if (k === "select") { st.sel = st.sel ? null : new Set(); render(); if (st.sel) toast("Chạm vào các quán để chọn"); }
+  else if (k === "settings") openSettings();
+});
+qIn.addEventListener("blur", () => { if (!qIn.value.trim()) setTimeout(() => document.body.classList.remove("searching"), 150); });
+
+/* vuốt tay kéo xuống để đóng bảng chi tiết / hộp thoại */
+function dragToClose(layer, getPanel, close) {
+  let y0 = null, dy = 0, panel = null;
+  layer.addEventListener("touchstart", e => {
+    if (innerWidth > 720) return;
+    panel = getPanel(); if (!panel || !panel.contains(e.target)) return;
+    const onGrab = e.target.closest("[data-grab]") || e.target.closest(".panel-h");
+    if (!onGrab && panel.scrollTop > 0) return;
+    if (e.target.closest("input,textarea,select")) return;
+    y0 = e.touches[0].clientY; dy = 0; panel.classList.add("dragging");
+  }, { passive: true });
+  layer.addEventListener("touchmove", e => {
+    if (y0 == null) return;
+    dy = Math.max(0, e.touches[0].clientY - y0);
+    if (dy > 0 && panel.scrollTop <= 0) {
+      e.preventDefault(); // không để trang phía sau cuộn theo (tránh cuộn quán tính sau khi đóng)
+      panel.style.transform = `translateY(${dy}px)`;
+    }
+  }, { passive: false });
+  const end = () => {
+    if (y0 == null) return;
+    panel.classList.remove("dragging");
+    if (dy > 110) { panel.style.transform = "translateY(100%)"; setTimeout(() => { panel.style.transform = ""; close(); }, 180); }
+    else panel.style.transform = "";
+    y0 = null;
+  };
+  layer.addEventListener("touchend", end); layer.addEventListener("touchcancel", end);
+}
+dragToClose(sheet, () => sheetBody, closeSheet);
+dragToClose(modal, () => modalBody, closeModal);
+
+/* vuốt từ mép trái để quay ra một cấp (trong Safari, iOS tự lo việc này) */
+(() => {
+  let x0 = null, y0 = 0, dx = 0;
+  document.addEventListener("touchstart", e => {
+    const t = e.touches[0];
+    if (t.clientX > 28 || sheet.classList.contains("open") || modal.classList.contains("open")) return;
+    if (isIOS && !isStandalone()) return;
+    if (!st.path.length && !st.q) return;
+    x0 = t.clientX; y0 = t.clientY; dx = 0; main.classList.add("dragging");
+  }, { passive: true });
+  document.addEventListener("touchmove", e => {
+    if (x0 == null) return;
+    const t = e.touches[0]; dx = t.clientX - x0;
+    if (Math.abs(t.clientY - y0) > 60) { x0 = null; main.classList.remove("dragging"); main.style.transform = ""; return; }
+    main.style.transform = `translateX(${Math.max(0, Math.min(dx, 120)) * .6}px)`;
+  }, { passive: true });
+  const end = () => {
+    if (x0 == null) return;
+    main.classList.remove("dragging"); main.style.transform = "";
+    if (dx > 80) { if (st.q) clearSearch(); else up(); }
+    x0 = null;
+  };
+  document.addEventListener("touchend", end); document.addEventListener("touchcancel", end);
+})();
+
+/* giữ lâu một quán để bắt đầu chọn nhiều */
+let lpTimer = null, lpStart = null, lpFired = false;
+main.addEventListener("pointerdown", e => {
+  const row = e.target.closest(".row"); if (!row || st.sel || e.target.closest("a,.chk")) return;
+  lpStart = [e.clientX, e.clientY]; lpFired = false;
+  lpTimer = setTimeout(() => {
+    lpFired = true; st.sel = new Set([row.dataset.id]); render();
+    if (navigator.vibrate) navigator.vibrate(15);
+    toast("Đã vào chế độ chọn — chạm thêm các quán khác");
+  }, 480);
+});
+const lpCancel = () => { clearTimeout(lpTimer); lpTimer = null; };
+main.addEventListener("pointermove", e => { if (lpTimer && lpStart && Math.hypot(e.clientX - lpStart[0], e.clientY - lpStart[1]) > 10) lpCancel(); });
+["pointerup", "pointercancel", "pointerleave"].forEach(ev => main.addEventListener(ev, lpCancel));
+main.addEventListener("contextmenu", e => { if (e.target.closest(".row")) e.preventDefault(); });
+main.addEventListener("click", e => { if (lpFired) { lpFired = false; e.stopPropagation(); e.preventDefault(); } }, true);
 
 /* ---------- ứng dụng trên điện thoại (PWA) ---------- */
 const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
