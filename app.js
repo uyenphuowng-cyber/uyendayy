@@ -1068,6 +1068,7 @@ const coverPic = p => (p.photos || []).find(x => x.tag === "mon") || (p.photos |
 /* ---------- Google: đăng nhập + đồng bộ qua Google Drive (thư mục ẩn của ứng dụng) ---------- */
 const CFG = Object.assign({ googleClientId: "", placesApiKey: "" }, window.SDD_CONFIG || {});
 const cfg = k => (lsGet("sodiadiem.cfg." + k) || CFG[k] || "").trim();
+const REDIRECT = () => location.origin + location.pathname.replace(/index\.html$/, "");
 const AUTH = "sodiadiem.auth", SCOPE = "openid email profile https://www.googleapis.com/auth/drive.appdata";
 const DRV = "https://www.googleapis.com/drive/v3", UPL = "https://www.googleapis.com/upload/drive/v3";
 let auth = null; try { auth = JSON.parse(lsGet(AUTH) || "null"); } catch (e) { auth = null; }
@@ -1081,7 +1082,7 @@ function authStart(silent = false) {
   if (!navigator.onLine) return toast("Đang mất mạng — kết nối lại rồi thử nhé");
   const s = uid();
   lsSet("sodiadiem.oauth", JSON.stringify({ s, hash: location.hash, silent, at: Date.now() }));
-  const q = new URLSearchParams({ client_id: id, redirect_uri: location.origin + location.pathname, response_type: "token", scope: SCOPE, include_granted_scopes: "true", state: s });
+  const q = new URLSearchParams({ client_id: id, redirect_uri: REDIRECT(), response_type: "token", scope: SCOPE, include_granted_scopes: "true", state: s });
   if (silent) q.set("prompt", "none"); else if (!signedIn()) q.set("prompt", "select_account");
   if (auth && auth.email) q.set("login_hint", auth.email);
   location.assign("https://accounts.google.com/o/oauth2/v2/auth?" + q);
@@ -1225,7 +1226,7 @@ function openAccount() {
       <ol class="steps"><li>Vào <b>console.cloud.google.com</b> → tạo dự án → bật <b>Google Drive API</b>.</li>
       <li><b>OAuth consent screen</b>: chọn External, thêm Gmail của bạn vào <b>Test users</b>.</li>
       <li><b>Credentials → Create credentials → OAuth client ID</b> → loại <b>Web application</b>.</li>
-      <li>Ở <b>Authorized JavaScript origins</b> thêm <code>${esc(location.origin)}</code>; ở <b>Authorized redirect URIs</b> thêm <code>${esc(location.origin + location.pathname)}</code>.</li>
+      <li>Ở <b>Authorized JavaScript origins</b> thêm <code>${esc(location.origin)}</code>; ở <b>Authorized redirect URIs</b> thêm <code>${esc(REDIRECT())}</code>.</li>
       <li>Dán Client ID vào ô dưới (hoặc ghi vào tệp <code>config.js</code> để mọi máy tự có).</li></ol>
       <label class="fld">Client ID<input name="cid" placeholder="…apps.googleusercontent.com" autocomplete="off"></label>
       <div class="btns"><button class="pill primary" data-a="savecid">${I.check}Lưu & đăng nhập</button></div>`;
